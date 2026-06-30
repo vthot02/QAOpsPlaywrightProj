@@ -1,0 +1,14 @@
+[
+    {
+    "username": "standard_user",
+    "url": "https://www.saucedemo.com/inventory.html",
+    "expectedResultForHighToLow": ["Sauce Labs Fleece Jacket", "Sauce Labs Backpack", "Sauce Labs Bolt T-Shirt", "Test.allTheThings() T-Shirt (Red)", "Sauce Labs Bike Light", "Sauce Labs Onesie"]
+},
+{
+    "username": "xyz",
+    "url": "https://www.saucedemo.com/inventory.html",
+    "expectedResultForHighToLow": ["Sauce Labs Fleece Jacket", "Sauce Labs Backpack", "Sauce Labs Bolt T-Shirt", "Test.allTheThings() T-Shirt (Red)", "Sauce Labs Bike Light", "Sauce Labs Onesie"]
+}
+]
+
+ 

@@ -1,0 +1,21 @@
+{
+  "name": "playwrightdemo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "demoexecution": "npx playwright test tests/sample.spec.js --debug",
+    "exampleexecution": "npx playwright test tests/example.spec.js",
+    "allexecution": "npx playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@azure/identity": "^4.13.1",
+    "@azure/playwright": "^1.1.6",
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0"
+  }
+}
