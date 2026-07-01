@@ -1,17 +1,17 @@
 const array1= "Venkatesh";
-const removedString = array1.splice(0, 2);
+const removedString1 = array1.splice(0, 2);
 console.log(removedString);
 console.log(array1);
 
 
 const array4= ["Venkatesh", "Ramesh", "Suresh"];
-const removedString = array4.slice(0, 2);
+const removedString2 = array4.slice(0, 2);
 console.log(removedString);
 console.log(array4);
 
 const array5= ["Venkatesh", "Ramesh", "Suresh"];
-const removedString1 = array5.splice(0, 2);
-console.log(removedString1);
+const removedString3 = array5.splice(0, 2);
+console.log(removedString3);
 console.log(array5);
 
 
