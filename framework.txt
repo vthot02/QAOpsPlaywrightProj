@@ -1,0 +1,216 @@
+Reviewing core project files and test flow to explain the framework end to end.
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/package.json)
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/playwright.config.js)
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/README.md#1-1), lines 1 to 220
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/fixtures/userFixtures.js)
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/global-setup.js)
+
+Gathering the key workflow pattern and login logic to explain the end-to-end flow precisely.
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/auth/loginManager.js#1-1), lines 1 to 220
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/auth/loginManager.js#220-220), lines 220 to 294
+
+Reading a representative workflow spec and key page object to describe the actual test flow.
+
+Read [](file:///c%3A/Users/vthota/Desktop/UI-Automation/mecost-ui-automation/journeys/national-brands/nb.multi-request-workflows.spec.js#1-1), lines 1 to 220
+
+## Project Framework Overview
+
+This repo contains two automation layers:
+
+1. **Playwright / JavaScript framework** — the active UI automation path
+2. **Java / Cucumber framework** — legacy support under test
+
+I’ll explain the Playwright side from start to finish because that is the main workflow used in this repo today.
+
+---
+
+## 1. Setup and configuration
+
+### Key files
+- package.json
+- playwright.config.js
+- global-setup.js
+- testConfig.js
+- `.env.<env>` files loaded via `dotenv`
+
+### Startup flow
+- Install dependencies with `npm install`
+- Install Playwright browsers with `npx playwright install`
+- Run tests via `npm test` or one of the environment scripts like:
+  - `npm run user-journeys-qa1`
+  - `npm run test:vendor`
+  - `npm run debug`
+- Tests use `ENV` to decide which environment to target (`qa1`, `qa2`, `stage`, etc.)
+
+### What playwright.config.js does
+- Sets `testDir` to journeys
+- Uses `globalSetup: './global-setup.js'`
+- Configures browser defaults: `baseURL`, `viewport`, `trace`, `screenshot`, `video`
+- Controls workers and retries
+- Implements automatic auth injection using test title tags like `@vendor`, `@merchant`, `@own_brands`
+
+---
+
+## 2. Global preparation
+
+### global-setup.js
+- Creates required folders:
+  - auth-states
+  - downloads
+  - test-results
+  - videos
+- Clears old downloads
+- Writes env-info.json with environment and URL info
+
+This is the first thing that runs before Playwright executes tests.
+
+---
+
+## 3. Authentication and session management
+
+### loginManager.js
+This is the “smart login” engine.
+
+It does:
+- Reads credentials from environment variables
+- Handles different auth types:
+  - normal password login
+  - token-based login for Gmail/Yopmail accounts
+- Creates or validates Playwright `storageState`
+- Saves auth state to `.auth/*.json`
+
+### contextManager.js
+This is the browser-context manager.
+
+It does:
+- Build the correct `storageState` path for the user
+- Create a new authenticated Playwright context
+- Reuse saved auth state when still valid
+- Support parallel workers by separating auth files per worker
+
+So the login flow is:
+1. test requests a user type
+2. `loginManager` finds or creates auth state
+3. `contextManager` creates a browser context using that auth state
+4. tests run in an authenticated user session
+
+---
+
+## 4. Test fixture layer
+
+### test-base.js
+This file extends Playwright’s base test with fixtures such as:
+- `env`
+- `baseUrl`
+- `workerId`
+- `userType`
+- `authContext`
+- `authPage`
+
+It provides:
+- `authContext`: a browser context already authenticated for the correct user
+- `authPage`: a Playwright page created from that context, navigated to `baseUrl`
+
+This means every test gets a ready-to-use page and authenticated session automatically.
+
+---
+
+## 5. Page Object Model
+
+### pages
+These classes wrap reusable UI behavior:
+- `BasePage.js` — common page helpers
+- `CommonPage.js` — shared actions like approve/reject/sendback
+- `DashboardPage.js` — menu navigation and worklist access
+- `CreateRequestPage.js` — request creation flows
+- `DetailsPage.js` — request detail verification
+
+Tests call these page methods instead of raw selectors, so the workflow is easier to read and maintain.
+
+---
+
+## 6. Test flows and journeys
+
+### journeys
+This is where test scenarios live.
+
+Examples:
+- nb.multi-request-workflows.spec.js
+- ob.multi-request-workflows.spec.js
+- `journeys/cross-user-workflow.spec.js`
+
+### How workflow tests run
+- They often use parameterization to run the same flow for multiple request types
+- Example flow:
+  - Vendor creates a request
+  - Merchant approves the request
+  - Data is saved between steps using JSON files in test-data
+- Steps are normally tagged with `@vendor`, `@merchant`, `@own_brands`, etc.
+
+This lets the framework cover complete end-to-end workflows across user roles.
+
+---
+
+## 7. Data and request configuration
+
+### config
+- `testConfig.js` — environment selection, base URL, viewport, etc.
+- `urls.js` — environment-specific URL definitions
+- `users.js` — user config definitions
+
+### test-data
+- `request-configs.js` contains request type definitions and test data
+- test-generator.js dynamically generates request-type workflows
+
+This is how the framework supports multiple request variants without rewriting tests for each one.
+
+---
+
+## 8. Result output and reporting
+
+### Output areas
+- test-results — Playwright raw test results
+- reports — HTML reports
+- screenshots — failure screenshots
+- videos — retained failure videos
+- test-data — data shared between workflow steps
+
+---
+
+## 9. End-to-end execution summary
+
+A typical full test run looks like this:
+
+1. `npm test` loads playwright.config.js
+2. global-setup.js prepares directories and environment info
+3. Playwright reads test files from journeys
+4. Each test gets its fixtures from test-base.js
+5. `loginManager` and `contextManager` ensure user is logged in
+6. Page objects perform UI steps
+7. Workflow tests may save state/data for later steps
+8. Playwright generates results, screenshots, and reports
+9. The suite ends with reports ready for review
+
+---
+
+## 10. Practical takeaway
+
+If you want to understand the whole project start-to-end, think of it as:
+
+- playwright.config.js = runner setup
+- global-setup.js = environment prep
+- auth = login/session manager
+- test-base.js = test fixture plumbing
+- pages = UI action layer
+- journeys = actual workflows
+- config + test-data = environment and request definitions
+- results = output artifacts
+
+If you want, I can also map one specific test file end-to-end into the exact sequence of methods called.
