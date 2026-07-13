@@ -18,8 +18,7 @@ test("vendor test1 @priority1", async ({ browser }) => {
     // Declaring the expected result as an array of product names
     const expectedResultForHighToLow= ["Sauce Labs Fleece Jacket", "Sauce Labs Backpack", "Sauce Labs Bolt T-Shirt", "Test.allTheThings() T-Shirt (Red)", "Sauce Labs Bike Light", "Sauce Labs Onesie"];
     const page= await newContext1.newPage();
-    await page.goto(data1.url);
-    
+    await page.goto(data1.url); 
 
     // const listpage= new ListPage(page);
     const pages=new Page(page);
@@ -133,7 +132,6 @@ test("vendor test1 @priority1", async ({ browser }) => {
 //     await expect(page).toHaveTitle("Swag Labs");
 
 //     await page.locator("select.product_sort_container").selectOption("hilo");
-//     // await page.locator("select.product_sort_container").selectText("Price (high to low)");
 
 //     await page.waitForLoadState('networkidle');
 
