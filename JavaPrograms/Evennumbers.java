@@ -11,7 +11,21 @@ public class Evennumbers {
             if (numb[i] % 2 == 0) {
                 res.add(numb[i]);
             }
+            //Adding comment below to verify git status
         }
         System.out.println(res);
     }
+
+    //Adding comment below to verify git status
+//     public static void evenNumbe()
+//     {
+//     int [] x={2,5,67,36,19,10,34,28};
+//     for(int i=0;i<=x.length-1;i++)
+//     {
+//         if(x[i]%2==0)
+        
+//             System.out.println(x[i]);
+        
+//     }
+// }
 }
